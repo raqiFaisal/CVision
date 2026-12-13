@@ -41,11 +41,12 @@
 <div class="field"><textarea id="job" dir="auto" maxlength="6000" placeholder="اكتب أو الصق الوصف الوظيفي هنا...&#10;&#10;مثل المسمى الوظيفي، المهارات المطلوبة،&#10;المسؤوليات والخبرات..." aria-label="الوصف الوظيفي"></textarea><small id="count" dir="ltr">0 / 6000</small></div>
 </section></div>
 <div role="alert" id="error"></div>
+<label style="display:block;text-align:center;margin:14px"><input type="checkbox" id="cloudMode"> استخدام Gemini اختياريًا وإرسال السيرة والوصف إلى Google</label>
 <button class="primary" id="submitBtn"><i data-icon="spark"></i>تحليل السيرة الذاتية<i data-icon="arrow"></i></button>
-<footer><i data-icon="lock"></i>عند التحليل تُرسل السيرة والوصف الوظيفي إلى Google Gemini</footer>
+<footer><i data-icon="lock"></i>التحليل المحلي هو الوضع الافتراضي</footer>
 </form>
 <section id="results" tabindex="-1" hidden></section>
 </main>
-<dialog id="helpBox"><h2>كيف يعمل CVision؟</h2><p>ارفع ملف PDF نصيًا أو ممسوحًا ضوئيًا حتى 20 صفحة أو الصق سيرتك. أضف وصف الوظيفة ثم اضغط على زر التحليل. يملأ المثال الحقلين ببيانات تجريبية.</p><p>تُرسل السيرة والوصف إلى Google Gemini عبر الإنترنت. تعرض النتيجة نسبة المتطلبات المذكورة حرفيًا ضمن ما استخرجه النموذج. قد تحدث أخطاء في القراءة أو التصنيف، فراجع الأسطر الأصلية.</p><button class="primary" onclick="helpBox.close()">فهمت</button></dialog>
+<dialog id="helpBox"><h2>كيف يعمل CVision؟</h2><p>ارفع ملف PDF نصيًا أو ممسوحًا ضوئيًا حتى 20 صفحة أو الصق سيرتك. أضف وصف الوظيفة ثم اضغط على زر التحليل. يملأ المثال الحقلين ببيانات تجريبية.</p><p>يعمل مصنّف SVM محليًا. لتفعيل Gemini شغّل Run-Gemini.bat وحدّد الخيار السحابي. تعرض النتيجة نسبة المتطلبات المذكورة حرفيًا ضمن ما استخرجه النموذج. قد تحدث أخطاء في القراءة أو التصنيف، فراجع الأسطر الأصلية.</p><button class="primary" onclick="helpBox.close()">فهمت</button></dialog>
 <script src="/assets/app.js"></script>
 </html>

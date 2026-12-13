@@ -6,5 +6,6 @@ if not exist ".venv\Scripts\python.exe" (
  pause
  exit /b 1
 )
+set "PATH=%ProgramFiles%\Tesseract-OCR;%LOCALAPPDATA%\Programs\Tesseract-OCR;%PATH%"
 .venv\Scripts\python.exe launch.py
 if errorlevel 1 pause

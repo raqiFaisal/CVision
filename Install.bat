@@ -9,6 +9,7 @@ if errorlevel 1 (
 )
 py -3.12 -m venv .venv || goto failed
 .venv\Scripts\python.exe -m pip install --only-binary=:all: -r requirements-windows.txt || goto failed
+echo For scanned PDFs install Tesseract OCR 5 and add it to PATH.
 echo Setup complete. Open Run.bat to start CVision.
 pause
 exit /b 0

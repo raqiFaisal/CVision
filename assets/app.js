@@ -87,7 +87,8 @@ editor.onsubmit=async event=>{
  else if(pdf.files.length)body.append('file',pdf.files[0])
  else return error.textContent=tr('اختر ملفًا أو الصق نص سيرتك أولًا.')
  if(job.value.trim() && job.value.trim().length<10)return error.textContent=tr('أدخل وصفًا للوظيفة من 10 أحرف على الأقل.')
- if(!confirm(english?'Send this resume (including the entire PDF if selected) and job description to Google Gemini? Use only authorized data. API charges may apply.':'هل توافق على إرسال السيرة (ملف PDF كاملًا عند اختياره) والوصف الوظيفي إلى Google Gemini؟ استخدم بيانات مصرحًا بها فقط. قد تُطبق رسوم.'))return
+ const cloud=document.getElementById("cloudMode").checked
+ if(cloud && !confirm(english?'Send this resume (including the entire PDF if selected) and job description to Google Gemini? Use only authorized data. API charges may apply.':'هل توافق على إرسال السيرة (ملف PDF كاملًا عند اختياره) والوصف الوظيفي إلى Google Gemini؟ استخدم بيانات مصرحًا بها فقط. قد تُطبق رسوم.'))return
  language.disabled=submitBtn.disabled=true
  editor.inert=true
  const began=Date.now()
@@ -97,12 +98,12 @@ editor.onsubmit=async event=>{
  editor.after(busy)
  const update=()=>{
   const seconds=Math.floor((Date.now()-began)/1000)
-  busy.textContent=(english?'Gemini is analyzing your resume…':'يحلّل Gemini سيرتك…')+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+  busy.textContent=(!cloud?(english?'Analyzing locally…':'جارٍ التحليل المحلي…'):english?'Gemini is analyzing your resume…':'يحلّل Gemini سيرتك…')+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
  }
  update()
  const timer=setInterval(update,1000)
  try{
-  const response=await fetch('/analyze',{method:'POST',headers:{'X-CVision':'gemini'},body})
+  const response=await fetch('/analyze',{method:'POST',headers:{'X-CVision':cloud?'gemini':'local'},body})
   const data=await response.json()
   if(!response.ok)throw Error(data.detail)
   error.textContent=''
@@ -135,7 +136,8 @@ const translations={
   "جرّب مثالًا": "Try sample",
   "الصق وصف الوظيفة التي ترغب في التقديم عليها.": "Paste the description of the job you want.",
   "تحليل السيرة الذاتية": "Analyze resume",
-  "عند التحليل تُرسل السيرة والوصف الوظيفي إلى Google Gemini": "Analysis sends your resume and job description to Google Gemini",
+  "التحليل المحلي هو الوضع الافتراضي":"Local analysis is the default",
+  "استخدام Gemini اختياريًا وإرسال السيرة والوصف إلى Google":"Use optional Gemini and send the resume and job description to Google",
   "كيف يعمل CVision؟": "How does CVision work?",
   "فهمت": "Got it",
   "اختر ملف PDF": "Choose a PDF",
@@ -169,7 +171,7 @@ function setLanguage(en){
  language.textContent=en?'العربية':'English'
  for(const [node,text] of entries)node.data=text.replace(text.trim(),tr(text.trim()))
  help[0].textContent=en?'Upload a text or scanned PDF (20 pages maximum), or paste your resume. Add the job description and analyze. Both fields accept English and Arabic.':original[0]
- help[1].textContent=en?'Google Gemini processes the resume and job description online. Coverage counts literal mentions among requirements identified by the model. Check the original lines for model or OCR errors.':original[1]
+ help[1].textContent=en?'Local SVM is the default. For Gemini, launch Run-Gemini.bat and select cloud analysis. Coverage counts literal mentions among requirements identified by the model. Check the original lines for model or OCR errors.':original[1]
  cv.placeholder=en?'Paste your resume here…':placeholders[0]
  job.placeholder=en?'Paste your job description here…\n\nInclude the role, skills, responsibilities and experience.':placeholders[1]
  cv.setAttribute('aria-label',en?'Resume text':'نص السيرة')
@@ -204,7 +206,7 @@ function dashboard(d){
  }
  const summary=make(top,'aside','summary')
  make(summary,'h2','',targeted?t('تغطية المتطلبات نصيًا','Literal requirement coverage'):t('مراجعة السيرة الذاتية','Resume review'))
- make(summary,'small','',d.model+' · '+t('تحليل سحابي','Cloud analysis'))
+ make(summary,'small','',d.model+' · '+(d.local?t('تحليل محلي','Local analysis'):t('تحليل سحابي','Cloud analysis')))
  const printBtn=make(top,'button','',t('طباعة التقرير','Print report'))
  printBtn.onclick=()=>window.print()
  const tiles=make(results,'nav','tiles')
@@ -274,7 +276,7 @@ function dashboard(d){
   const warning=make(results,'aside','readWarning')
   const message=d.uncertain
    ? t('تعذّر تحديد الأقسام بثقة. راجع ترتيب النص قبل اعتماد النتائج.','Section detection was uncertain. Check reading order before relying on the results.')
-   : t('استخرج Gemini النص من الملف. تأكّد من الأسماء والأرقام وحدود الأقسام.','Gemini transcribed the PDF. Verify names, numbers and section boundaries.')
+   : t('استُخرج النص من الملف. تأكّد من الأسماء والأرقام وحدود الأقسام.','Text extracted from PDF. Verify names, numbers and section boundaries.')
   make(warning,'bdi','',message)
   const check=make(warning,'button','',t('مراجعة النص','Review text'))
   check.onclick=()=>{
@@ -325,14 +327,14 @@ function dashboard(d){
   make(match,'h4','',t('روابط محتملة تحتاج مراجعة · غير محسوبة','Possible connections · excluded from matches'))
   for(const [phrase,evidence] of Object.entries(d.pending))line(match,phrase,evidence)
  }
- note(match,t('النسبة لذكر المتطلبات حرفيًا ضمن ما حدّده النموذج. الترجمات والاستنتاجات تحتاج مراجعة، وذكر الأداة لا يثبت إتقانها.','Coverage counts literal mentions among model-selected requirements. Review paraphrases and translations. Mentions do not prove proficiency.'))
+ note(match,d.local?t('النسبة مبنية على قاموس المهارات ومرادفاتها.','Coverage uses a skill dictionary and aliases.'):t('النسبة لذكر المتطلبات حرفيًا ضمن ما حدّده النموذج. الترجمات والاستنتاجات تحتاج مراجعة، وذكر الأداة لا يثبت إتقانها.','Coverage counts literal mentions among model-selected requirements. Review paraphrases and translations. Mentions do not prove proficiency.'))
  }else note(match,t('أضف وصف الوظيفة وأعد التحليل لمقارنة المهارات.','Add a job description and analyze again to compare skills.'))
  if(d.unassigned.length){
   const more=make(profile,'details','review')
   make(more,'summary','',t('أسطر لم يصنّفها النموذج','Unclassified lines'))
   for(const value of d.unassigned)make(more,'aside','',value).dir='auto'
  }
- note(advice,t('اقتراحات Gemini. راجع الدليل قبل اعتماد التعديل.','Gemini suggestions. Check the cited evidence before editing.'))
+ note(advice,d.local?t('اقتراحات مبنية على قواعد مراجعة الأقسام.','Suggestions from section review rules.'):t('اقتراحات Gemini. راجع الدليل قبل اعتماد التعديل.','Gemini suggestions. Check the cited evidence before editing.'))
  if(!d.review.length)note(advice,t('لم يرجع النموذج توصيات موثّقة.','No supported recommendations returned.'))
  const levels={high:t('ابدأ هنا','Start here'),medium:t('تحسينات إضافية','Refinements'),strength:t('نقاط قوة','Strengths')}
  for(const [key,label] of Object.entries(levels)){
@@ -360,6 +362,13 @@ function dashboard(d){
  if(targeted){
  meter(charts,t('تغطية المتطلبات','Requirement coverage'),d.coverage)
  line(charts,t('متطلبات مرتبطة بدليل','Requirements with evidence'),d.matched.length+' / '+total)
+ }
+ if(d.local){
+  if(targeted)meter(charts,t('التشابه النصي','Text similarity'),d.similarity)
+  const audit=make(charts,'details','review')
+  make(audit,'summary','',t('كيف صنّف النموذج الأسطر؟','How were lines classified?'))
+  note(audit,t('توقّع المصنّف ← القسم بعد مراعاة العناوين. الرقم هو فرق درجتي أفضل فئتين، وليس نسبة ثقة.','Prediction → final section after heading context. The margin is not a probability.'))
+  for(const row of d.decisions)line(audit,row.prediction+' → '+row.section+' ('+row.margin+')',row.text)
  }
  line(charts,t('عدد الكلمات','Word count'),d.words)
  make(charts,'h4','',t('فحوص قابلية القراءة · ATS','ATS readability checks'))

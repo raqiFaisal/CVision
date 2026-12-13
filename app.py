@@ -32,17 +32,21 @@ def notebook():
 @app.post("/analyze")
 def report(x_cvision: str = Header(""), lang: str = Form("ar"), job: str = Form(""), cv: str = Form(""), file: UploadFile | None = None):
     en=lang=="en"
-    if x_cvision!="gemini":
+    if x_cvision not in ("local","gemini"):
         raise HTTPException(403,"Confirm Gemini processing" if en else "أكّد إرسال البيانات إلى Gemini")
     try:
-        return analyze(cv,job,lang,file.file.read(5242881) if file else None)
+        pdf=file.file.read(5242881) if file else None
+        if x_cvision=="local":
+            from local_nlp import local_report
+            return local_report(cv,job,lang,pdf)
+        return analyze(cv,job,lang,pdf)
     except ValueError as err:
         raise HTTPException(400,str(err))
     except GeminiError as err:
         messages={
-            "missing":("لم يصل المفتاح إلى الخادم. شغّل Run.bat وافتح التبويب الجديد.","Missing key. Launch Run.bat and use the new tab."),
+            "missing":("لم يصل المفتاح إلى الخادم. شغّل Run-Gemini.bat وافتح التبويب الجديد.","Missing key. Launch Run-Gemini.bat and use the new tab."),
             "format":("صيغة المفتاح غير سليمة. انسخ المفتاح وحده من AI Studio.","Invalid format. Copy only the key from AI Studio."),
-            401:("رفضت Google المفتاح. تحقّق منه في AI Studio ثم أعد تشغيل Run.bat بمفتاح صالح.","Google rejected the key. Check AI Studio and restart with a valid key."),
+            401:("رفضت Google المفتاح. تحقّق منه في AI Studio ثم أعد تشغيل Run-Gemini.bat بمفتاح صالح.","Google rejected the key. Check AI Studio and restart with a valid key."),
             400:("تحقق من مفتاح Gemini والملف وإعدادات الطلب.","Check the Gemini key, document and request settings."),
             403:("تحقق من صلاحية المفتاح وإتاحة Gemini في بلدك.","Check Gemini permissions and region."),
             404:("النموذج غير متاح. غيّر GEMINI_MODEL ثم أعد التشغيل.","Change GEMINI_MODEL and restart."),

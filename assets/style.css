@@ -36,7 +36,7 @@ section p{display:flex;align-items:center}
 #drop,.field,#cv{height:224px;position:relative;border-radius:15px}
 #drop:not([hidden]){display:flex;flex-direction:column;align-items:center;justify-content:center;gap:9px;background:#faf9ff;border:2px dashed #bfaffc;cursor:pointer;text-align:center}
 #drop:hover,#drop:focus-within{background:#f1ecff}
-input{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
+input[type=file]{position:absolute;inset:0;opacity:0;width:100%;cursor:pointer}
 textarea{width:100%;height:100%;border:1px solid #ddddea;background:#fcfcff;border-radius:14px;resize:none;font:16px/1.7 T,Arial;padding:17px 17px 34px;outline-color:#7954ff}
 textarea::placeholder,#count{color:#9291a8}
 #count{position:absolute;bottom:7px;left:16px;font:13px Arial}

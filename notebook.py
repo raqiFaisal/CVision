@@ -8,32 +8,34 @@ def add(kind,source):
         cell.update(outputs=[],execution_count=None)
     cells.append(cell)
 
-add("markdown","""# CVision · Gemini API
-فعّل الإنترنت وأضف GEMINI_API_KEY من Add-ons → Secrets واسمح للدفتر بقراءته. لا تضع المفتاح في الكود.
-تشغيل خلية التحليل يرسل النص أو ملف PDF كاملًا والوصف الوظيفي إلى Google Gemini. قد تُطبق رسوم. استخدم بيانات تجريبية عند نشر الدفتر.
-Enable Internet and attach the Gemini key through Kaggle Secrets. Use only authorized documents. PDF support requires PyMuPDF.""")
-add("code", """import os
-from kaggle_secrets import UserSecretsClient
-os.environ["GEMINI_API_KEY"]=UserSecretsClient().get_secret("GEMINI_API_KEY")
-# os.environ["GEMINI_MODEL"]="gemini-3.5-flash"
-""")
-add("markdown","### 2 · Gemini and evidence validation")
-add("code",Path("gemini.py").read_text(encoding="utf-8"))
-add("markdown","### 3 · التحليل\nSet pdf_path to an authorized PDF or edit sample. For PDFs, run %pip install pymupdf in a separate cell if needed.")
-sample=Path("app.py").read_text(encoding="utf-8").split('sample = ',1)[1].split('app = FastAPI')[0]
-add("code","sample = "+sample+'''
-pdf_path = ""
-lang = "ar"
-job = target
-result = analyze(sample,job,lang,Path(pdf_path).read_bytes() if pdf_path else None)
-for key in ("model","info","categories","projects","tentative_projects","coverage","requirements","review","unassigned"):
-    print(key, result[key])''')
-add("markdown","### 4 · Analytics\nCoverage is the fraction of extracted requirements linked to a line. It does not predict hiring.")
-add("code",'''import matplotlib.pyplot as plt
-counts=[len(result[key]) for key in ("matched","missing","pending")]
-if sum(counts):
-    plt.barh(["Evidence","Not located","Review"],counts,color=["#6944ee","#e89853"])
-    plt.title("CVision • Requirement coverage")
-    plt.show()
-''')
+def source(name):
+    return Path(name).read_text(encoding="utf-8")
+
+add("markdown","""# CVision · Supervised NLP
+تدريب مصنّف أسطر ثنائي اللغة باستخدام TF-IDF وLinear SVM. البيانات تعليمية مصطنعة، 72 سطرًا للتدريب و24 للاختبار. لا تتطلب الخلايا مفتاحًا أو إنترنت.
+### 1 · Inspect annotated data
+Each row has a split, language, section and text. Replace with licensed, deidentified examples split by resume before using for real-world evaluation.""")
+add("code","import pandas as pd\nDATA="+repr(source("sections.csv"))+"\nframe=pd.read_csv(__import__('io').StringIO(DATA))\nprint(frame.groupby(['split','language','label']).size())\nframe.head()")
+add("markdown","### 2 · Train on training rows only\nCharacter n-grams of lengths 3–5 represent spelling patterns in both scripts. The vectorizer learns vocabulary and IDF only from training rows.")
+code=source("classifier.py").split('if __name__')[0].replace('Path(__file__).with_name("sections.csv").read_text(encoding="utf-8")','DATA')
+add("code",code+'\nrows=dataset()\nmodel=trained()\nprint(model.classes_)')
+add("markdown","### 3 · Held-out evaluation\nRows are true labels, columns are predictions. These metrics measure raw line classification only. They exclude PDF extraction, abstentions, heading rules and job matching.")
+add("code",'''reports,matrix=evaluate(rows,model)
+for language,metrics in reports.items():
+    print(language,metrics["accuracy"],metrics["macro avg"])
+print(pd.DataFrame(reports["all"]).T)
+print(pd.DataFrame(matrix,index=model.classes_,columns=model.classes_))
+for row in rows:
+    if row["split"]=="test":
+        prediction=model.predict([row["text"]])[0]
+        if prediction!=row["label"]:
+            print(row["text"],row["label"],"→",prediction)''')
+add("markdown","### 4 · Local text pipeline\nHeadings and margin thresholds supplement predictions. Contact parsing, skill aliases and recommendations are rule-based. Use the web app for PDF input.")
+add("code",source("engine.py")+'\n'+source("local_nlp.py").split('def classify')[0].split('from classifier')[0]+'\ndef classify'+source("local_nlp.py").split("def classify",1)[1])
+add("code",'''cv=sample
+job=target
+result=local_report(cv,job,"ar")
+for key in ("info","projects","categories","requirements","similarity","review"):
+    print(key,result[key])
+pd.DataFrame(result["decisions"])''')
 Path("CVision.ipynb").write_text(json.dumps(dict(cells=cells,metadata={"kernelspec":dict(name="python3",display_name="Python 3",language="python")},nbformat=4,nbformat_minor=4),ensure_ascii=False,indent=1),encoding="utf-8")

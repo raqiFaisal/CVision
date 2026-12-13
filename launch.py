@@ -48,7 +48,8 @@ def configure_key():
 
 if __name__=="__main__":
     os.chdir(Path(__file__).parent)
-    configure_key()
+    if "--gemini" in __import__("sys").argv:
+        configure_key()
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]

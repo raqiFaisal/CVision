@@ -319,14 +319,15 @@ def project_entries(lines):
     return entries
 
 
-def analyze(cv, job, lang="ar"):
+def analyze(cv, job, lang="ar", blocks=None):
     en = lang == "en"
     source = cv.strip()
     cv, job = clean(cv), clean(job)
     if len(cv)<20 or (job and len(job)<10):
         raise ValueError("Use 20+ resume characters. Optional job descriptions need 10+." if en else "أدخل سيرة من 20 حرفًا واترك الوصف فارغًا أو أدخل 10 أحرف على الأقل.")
     info = contacts(cv)
-    blocks = extract_sections(cv)
+    if blocks is None:
+        blocks = extract_sections(cv)
     filled = {key for key,lines in blocks.items() if lines}
     info.update({key:(" " if key=="الملخص" else "\n").join(lines)
                  for key,lines in blocks.items() if lines})

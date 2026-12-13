@@ -1,0 +1,97 @@
+split,language,label,text
+train,ar,التعليم,بكالوريوس علوم الحاسب من جامعة المدينة
+train,ar,التعليم,حصلت على درجة الماجستير في الهندسة
+train,ar,التعليم,دبلوم تقني في المحاسبة
+train,ar,التعليم,كلية العلوم تخصص الكيمياء بمعدل امتياز
+train,ar,التعليم,دكتوراه في إدارة الأعمال
+train,ar,التعليم,خريجة جامعة الأفق قسم التصميم
+train,en,التعليم,Bachelor of Science in Biology
+train,en,التعليم,Master of Engineering at City University
+train,en,التعليم,Diploma in information technology
+train,en,التعليم,Graduated from the faculty of economics
+train,en,التعليم,PhD in applied mathematics
+train,en,التعليم,BSc Computer Science GPA 3.8
+test,ar,التعليم,بكالوريوس طب الأسنان جامعة النور
+test,ar,التعليم,درجة الماجستير في الصحة العامة
+test,en,التعليم,BA in History from West University
+test,en,التعليم,Postgraduate diploma in law
+train,ar,الخبرة,عملت لدى شركة حلول كمطور تطبيقات
+train,ar,الخبرة,مسؤول عن إعداد التقارير الشهرية
+train,ar,الخبرة,أدرت فريق المبيعات وزدت الإيرادات
+train,ar,الخبرة,خبرة خمس سنوات في مجال التعليم
+train,ar,الخبرة,توليت إدارة العمليات في مؤسسة تجارية
+train,ar,الخبرة,محاسب لدى بنك محلي منذ 2020
+train,en,الخبرة,Worked as a nurse at the city hospital
+train,en,الخبرة,Managed a team of five analysts
+train,en,الخبرة,Responsible for monthly reporting
+train,en,الخبرة,Three years of experience in marketing
+train,en,الخبرة,Led a sales team and increased revenue
+train,en,الخبرة,Senior engineer at Cloud Systems 2019 to present
+test,ar,الخبرة,عملت مشرفة لدى مركز طبي خاص
+test,ar,الخبرة,قدت فريق الدعم وحسنت رضا العملاء
+test,en,الخبرة,Managed daily logistics for a retail chain
+test,en,الخبرة,Five years of industry experience
+train,ar,المشاريع,مشروع تخرج لتصنيف الصور بالذكاء الاصطناعي
+train,ar,المشاريع,طورت تطبيقًا لإدارة الحجوزات
+train,ar,المشاريع,بناء منصة تعليمية باستخدام بايثون
+train,ar,المشاريع,تصميم موقع إلكتروني للمتاجر
+train,ar,المشاريع,مشروع تحليل بيانات العملاء
+train,ar,المشاريع,أنشأت نظام إدارة مخزون مفتوح المصدر
+train,en,المشاريع,Capstone project for water treatment
+train,en,المشاريع,Built a mobile app for students
+train,en,المشاريع,Developed a web application using Django
+train,en,المشاريع,Designed a dashboard for sales analysis
+train,en,المشاريع,Open source project for data visualization
+train,en,المشاريع,Created a booking system with Java
+test,ar,المشاريع,مشروع تصميم روبوت لخدمة المرضى
+test,ar,المشاريع,طورت منصة للبحث عن الوظائف
+test,en,المشاريع,Built a recommendation system for books
+test,en,المشاريع,Graduation project on renewable energy
+train,ar,المهارات,إجادة استخدام برامج مايكروسوفت أوفيس
+train,ar,المهارات,مهارات التواصل والعمل ضمن فريق
+train,ar,المهارات,القدرة على حل المشكلات
+train,ar,المهارات,إتقان تحليل البيانات والتخطيط
+train,ar,المهارات,إدارة الوقت والتفكير النقدي
+train,ar,المهارات,البرمجة بلغة جافا وبايثون
+train,en,المهارات,Python SQL Excel Git
+train,en,المهارات,Proficient in Adobe Photoshop
+train,en,المهارات,Communication and teamwork
+train,en,المهارات,Problem solving and time management
+train,en,المهارات,Skilled in data analysis and visualization
+train,en,المهارات,Java React JavaScript HTML CSS
+test,ar,المهارات,إجادة استخدام أدوات التصميم
+test,ar,المهارات,التواصل الفعال وحل المشكلات
+test,en,المهارات,Proficient in Excel and Power BI
+test,en,المهارات,Teamwork and negotiation skills
+train,ar,الشهادات,حصلت على شهادة مهنية في إدارة المشاريع
+train,ar,الشهادات,دورة تدريبية في الإسعافات الأولية
+train,ar,الشهادات,شهادة معتمدة في تحليل البيانات
+train,ar,الشهادات,اجتزت دورة التسويق الرقمي
+train,ar,الشهادات,ورشة عمل حول أمن المعلومات
+train,ar,الشهادات,رخصة مزاولة مهنة الطب
+train,en,الشهادات,Certified public accountant
+train,en,الشهادات,Completed a course in cybersecurity
+train,en,الشهادات,Professional certificate in accounting
+train,en,الشهادات,Certification in project management
+train,en,الشهادات,Training workshop on cloud computing
+train,en,الشهادات,Licensed dental practitioner
+test,ar,الشهادات,دورة تدريبية في مهارات القيادة
+test,ar,الشهادات,شهادة إتمام برنامج المحاسبة
+test,en,الشهادات,Certified network administrator
+test,en,الشهادات,Completed a course in public speaking
+train,ar,اللغات,العربية اللغة الأم
+train,ar,اللغات,الإنجليزية بطلاقة
+train,ar,اللغات,اللغة الفرنسية مستوى متوسط
+train,ar,اللغات,إجادة اللغة الألمانية
+train,ar,اللغات,الإسبانية مستوى مبتدئ
+train,ar,اللغات,اللغة الإنجليزية قراءة وكتابة
+train,en,اللغات,Arabic native speaker
+train,en,اللغات,English fluent
+train,en,اللغات,Intermediate French B1
+train,en,اللغات,Spanish beginner
+train,en,اللغات,Fluent in German and English
+train,en,اللغات,Italian professional working proficiency
+test,ar,اللغات,اللغة العربية بطلاقة
+test,ar,اللغات,الإنجليزية مستوى متقدم
+test,en,اللغات,Native Turkish speaker
+test,en,اللغات,Mandarin intermediate proficiency
