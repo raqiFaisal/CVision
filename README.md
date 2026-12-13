@@ -1,11 +1,13 @@
-# CVision
+# CVision · Gemini API
 
-[دليل ويندوز بالعربية](WINDOWS.md)
+[تشغيل ويندوز بالعربية](WINDOWS.md) · [Kaggle notebook](CVision.ipynb)
 
-The web app and CVision.ipynb use local [Qwen3-4B Q4_K_M](https://huggingface.co/Qwen/Qwen3-4B-GGUF) through a pinned [llama.cpp](https://github.com/ggml-org/llama.cpp/releases/tag/b13171) CPU runtime. The installer downloads these assets separately. The application does not submit CVs to hosted services. Local inference is serialized. Printed reports may include personal information.
+Analyze Arabic and English resumes, compare job requirements with cited lines, review suggestions and print a report. A Google Gemini API key and internet access are required. No model download.
 
-## Linux x86-64
-Use Python 3.12 and Tesseract 5. Install dependencies from requirements-windows.txt (also usable on Linux). Run `python setup_model.py` once, then `python launch.py` or `python -m uvicorn app:app --host 127.0.0.1 --port 3000`. Internet is required for initial downloads only. Use a recent Linux distribution compatible with the prebuilt Ubuntu binaries. Python 3.12 x64 on Windows is the supported installer target.
+**Privacy**  Google receives the full PDF or pasted text, extracted text and optional job description. Only submit authorized data. Check [terms](https://ai.google.dev/gemini-api/terms) and [pricing](https://ai.google.dev/gemini-api/docs/pricing). Model results can be wrong. Match coverage measures exact evidence among extracted requirements.
 
-## Development
-Run `python -m unittest test_local_model` for source reference validation and `python notebook.py` to rebuild the notebook. Additional tests in test_cv.py cover OCR and the original baseline and require requirements.txt. The historical engine.py, semantic.py and download_model.sh are reference experiments and do not run in the web app. Do not use their test counts as accuracy measurements for Qwen. Review model predictions separately for each domain and language.
+- Windows x64 with Python 3.12 launcher — run Install.bat, then Run.bat. Paste your [key](https://aistudio.google.com/apikey) at the hidden prompt. Keep the console open.
+- Linux — in a Python 3.12 virtual environment run `python -m pip install -r requirements-windows.txt` and `python launch.py`. Keep the server on loopback.
+- Optional environment variables are GEMINI_API_KEY and GEMINI_MODEL (default gemini-3.5-flash). Never commit credentials.
+- Kaggle — enable Internet, attach GEMINI_API_KEY via Secrets and run CVision.ipynb. For PDF install PyMuPDF if needed. Clear private outputs before sharing.
+- Development — `python -m unittest test_gemini` tests the integration with mocked API responses. Rebuild the notebook with `python notebook.py` and the archive with `python package_windows.py`. Historical baseline scripts and requirements.txt are for legacy experiments only.

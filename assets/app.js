@@ -87,6 +87,7 @@ editor.onsubmit=async event=>{
  else if(pdf.files.length)body.append('file',pdf.files[0])
  else return error.textContent=tr('اختر ملفًا أو الصق نص سيرتك أولًا.')
  if(job.value.trim() && job.value.trim().length<10)return error.textContent=tr('أدخل وصفًا للوظيفة من 10 أحرف على الأقل.')
+ if(!confirm(english?'Send this resume (including the entire PDF if selected) and job description to Google Gemini? Use only authorized data. API charges may apply.':'هل توافق على إرسال السيرة (ملف PDF كاملًا عند اختياره) والوصف الوظيفي إلى Google Gemini؟ استخدم بيانات مصرحًا بها فقط. قد تُطبق رسوم.'))return
  language.disabled=submitBtn.disabled=true
  editor.inert=true
  const began=Date.now()
@@ -96,15 +97,16 @@ editor.onsubmit=async event=>{
  editor.after(busy)
  const update=()=>{
   const seconds=Math.floor((Date.now()-began)/1000)
-  busy.textContent=(english?'Qwen3 is analyzing locally. This may take several minutes.':'يحلّل Qwen3 السيرة محليًا. قد يستغرق ذلك عدة دقائق.')+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
+  busy.textContent=(english?'Gemini is analyzing your resume…':'يحلّل Gemini سيرتك…')+' · '+Math.floor(seconds/60)+':'+String(seconds%60).padStart(2,'0')
  }
  update()
  const timer=setInterval(update,1000)
  try{
-  const response=await fetch('/analyze',{method:'POST',body})
+  const response=await fetch('/analyze',{method:'POST',headers:{'X-CVision':'gemini'},body})
   const data=await response.json()
   if(!response.ok)throw Error(data.detail)
   error.textContent=''
+  lastReport=data
   dashboard(data)
   results.hidden=false
   results.focus({preventScroll:true})
@@ -133,7 +135,7 @@ const translations={
   "جرّب مثالًا": "Try sample",
   "الصق وصف الوظيفة التي ترغب في التقديم عليها.": "Paste the description of the job you want.",
   "تحليل السيرة الذاتية": "Analyze resume",
-  "نحافظ على خصوصيتك ولا نحفظ ملفاتك بعد التحليل": "Your files are not saved after analysis",
+  "عند التحليل تُرسل السيرة والوصف الوظيفي إلى Google Gemini": "Analysis sends your resume and job description to Google Gemini",
   "كيف يعمل CVision؟": "How does CVision work?",
   "فهمت": "Got it",
   "اختر ملف PDF": "Choose a PDF",
@@ -148,7 +150,7 @@ const translations={
   "كلمات من الإعلان لم ترد في السيرة": "Other job keywords not found",
   "توصيات": "Recommendations"
 }
-let english=false
+let english=false,lastReport=null
 const tr=text=>english?(translations[text]||text):text
 const walker=document.createTreeWalker(document.body,NodeFilter.SHOW_TEXT)
 const entries=[]
@@ -167,7 +169,7 @@ function setLanguage(en){
  language.textContent=en?'العربية':'English'
  for(const [node,text] of entries)node.data=text.replace(text.trim(),tr(text.trim()))
  help[0].textContent=en?'Upload a text or scanned PDF (20 pages maximum), or paste your resume. Add the job description and analyze. Both fields accept English and Arabic.':original[0]
- help[1].textContent=en?'Qwen3 reads the extracted text on this computer. Coverage counts literal mentions among requirements identified by the model. Check the original lines for model or OCR errors.':original[1]
+ help[1].textContent=en?'Google Gemini processes the resume and job description online. Coverage counts literal mentions among requirements identified by the model. Check the original lines for model or OCR errors.':original[1]
  cv.placeholder=en?'Paste your resume here…':placeholders[0]
  job.placeholder=en?'Paste your job description here…\n\nInclude the role, skills, responsibilities and experience.':placeholders[1]
  cv.setAttribute('aria-label',en?'Resume text':'نص السيرة')
@@ -178,7 +180,7 @@ function setLanguage(en){
  const again=!results.hidden
  error.textContent=''
  results.hidden=true
- if(again)editor.requestSubmit()
+ if(again && lastReport){dashboard(lastReport);results.hidden=false}
 }
 language.onclick=()=>{setLanguage(!english);localStorage.setItem('language',document.documentElement.lang)}
 setLanguage(localStorage.getItem('language')==='en')
@@ -202,7 +204,7 @@ function dashboard(d){
  }
  const summary=make(top,'aside','summary')
  make(summary,'h2','',targeted?t('تغطية المتطلبات نصيًا','Literal requirement coverage'):t('مراجعة السيرة الذاتية','Resume review'))
- make(summary,'small','',d.model+' · '+t('تحليل محلي','Local analysis'))
+ make(summary,'small','',d.model+' · '+t('تحليل سحابي','Cloud analysis'))
  const printBtn=make(top,'button','',t('طباعة التقرير','Print report'))
  printBtn.onclick=()=>window.print()
  const tiles=make(results,'nav','tiles')
@@ -272,7 +274,7 @@ function dashboard(d){
   const warning=make(results,'aside','readWarning')
   const message=d.uncertain
    ? t('تعذّر تحديد الأقسام بثقة. راجع ترتيب النص قبل اعتماد النتائج.','Section detection was uncertain. Check reading order before relying on the results.')
-   : t('استُخدمت قراءة الصور. تأكّد من الأسماء والأرقام وحدود الأقسام.','Image recognition was used. Verify names, numbers and section boundaries.')
+   : t('استخرج Gemini النص من الملف. تأكّد من الأسماء والأرقام وحدود الأقسام.','Gemini transcribed the PDF. Verify names, numbers and section boundaries.')
   make(warning,'bdi','',message)
   const check=make(warning,'button','',t('مراجعة النص','Review text'))
   check.onclick=()=>{
@@ -330,7 +332,7 @@ function dashboard(d){
   make(more,'summary','',t('أسطر لم يصنّفها النموذج','Unclassified lines'))
   for(const value of d.unassigned)make(more,'aside','',value).dir='auto'
  }
- note(advice,t('اقتراحات النموذج المحلي. راجع الدليل قبل اعتماد التعديل.','Local model suggestions. Check the cited evidence before editing.'))
+ note(advice,t('اقتراحات Gemini. راجع الدليل قبل اعتماد التعديل.','Gemini suggestions. Check the cited evidence before editing.'))
  if(!d.review.length)note(advice,t('لم يرجع النموذج توصيات موثّقة.','No supported recommendations returned.'))
  const levels={high:t('ابدأ هنا','Start here'),medium:t('تحسينات إضافية','Refinements'),strength:t('نقاط قوة','Strengths')}
  for(const [key,label] of Object.entries(levels)){

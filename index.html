@@ -42,10 +42,10 @@
 </section></div>
 <div role="alert" id="error"></div>
 <button class="primary" id="submitBtn"><i data-icon="spark"></i>تحليل السيرة الذاتية<i data-icon="arrow"></i></button>
-<footer><i data-icon="lock"></i>نحافظ على خصوصيتك ولا نحفظ ملفاتك بعد التحليل</footer>
+<footer><i data-icon="lock"></i>عند التحليل تُرسل السيرة والوصف الوظيفي إلى Google Gemini</footer>
 </form>
 <section id="results" tabindex="-1" hidden></section>
 </main>
-<dialog id="helpBox"><h2>كيف يعمل CVision؟</h2><p>ارفع ملف PDF نصيًا أو ممسوحًا ضوئيًا حتى 20 صفحة أو الصق سيرتك. أضف وصف الوظيفة ثم اضغط على زر التحليل. يملأ المثال الحقلين ببيانات تجريبية.</p><p>يقرأ Qwen3 النص المستخرج على جهازك. تعرض النتيجة نسبة المتطلبات المذكورة حرفيًا ضمن ما استخرجه النموذج. قد تحدث أخطاء في القراءة أو التصنيف، فراجع الأسطر الأصلية.</p><button class="primary" onclick="helpBox.close()">فهمت</button></dialog>
+<dialog id="helpBox"><h2>كيف يعمل CVision؟</h2><p>ارفع ملف PDF نصيًا أو ممسوحًا ضوئيًا حتى 20 صفحة أو الصق سيرتك. أضف وصف الوظيفة ثم اضغط على زر التحليل. يملأ المثال الحقلين ببيانات تجريبية.</p><p>تُرسل السيرة والوصف إلى Google Gemini عبر الإنترنت. تعرض النتيجة نسبة المتطلبات المذكورة حرفيًا ضمن ما استخرجه النموذج. قد تحدث أخطاء في القراءة أو التصنيف، فراجع الأسطر الأصلية.</p><button class="primary" onclick="helpBox.close()">فهمت</button></dialog>
 <script src="/assets/app.js"></script>
 </html>

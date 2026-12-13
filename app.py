@@ -1,9 +1,8 @@
-import logging
-from pdf_reader import read_pdf
+from fastapi import Header
 from fastapi import FastAPI, Form, UploadFile, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
-from local_model import analyze_local
+from gemini import analyze, GeminiError
 
 sample = """سارة خالد
 sara@example.com
@@ -31,16 +30,20 @@ def notebook():
     return FileResponse("CVision.ipynb", filename="CVision.ipynb")
 
 @app.post("/analyze")
-def report(lang: str = Form("ar"), job: str = Form(""), cv: str = Form(""), file: UploadFile | None = None):
+def report(x_cvision: str = Header(""), lang: str = Form("ar"), job: str = Form(""), cv: str = Form(""), file: UploadFile | None = None):
+    en=lang=="en"
+    if x_cvision!="gemini":
+        raise HTTPException(403,"Confirm Gemini processing" if en else "أكّد إرسال البيانات إلى Gemini")
     try:
-        scans = 0
-        if file:
-            cv, scans = read_pdf(file.file.read(5242881),lang)
-        if len(cv)>50000 or len(job)>6000:
-            raise HTTPException(400,"Limit the resume to 50,000 characters and the job to 6,000." if lang=="en" else "الحد الأقصى للسيرة 50 ألف حرف وللوصف الوظيفي 6000 حرف.")
-        return dict(analyze_local(cv,job,lang),ocr_pages=scans)
+        return analyze(cv,job,lang,file.file.read(5242881) if file else None)
     except ValueError as err:
         raise HTTPException(400,str(err))
-    except (RuntimeError, OSError, KeyError, TypeError) as exc:
-        logging.warning("Local inference unavailable: %s",type(exc).__name__)
-        raise HTTPException(503,"Local model unavailable or output incomplete. Check installation and try a shorter document." if lang=="en" else "تعذّر تشغيل النموذج المحلي أو إكمال الإجابة. تحقّق من التثبيت وجرّب تقسيم الملف.")
+    except GeminiError as err:
+        messages={
+            401:("أدخل مفتاح Gemini عند تشغيل Run.bat.","Set GEMINI_API_KEY and restart."),
+            400:("تحقق من مفتاح Gemini والملف وإعدادات الطلب.","Check the Gemini key, document and request settings."),
+            403:("تحقق من صلاحية المفتاح وإتاحة Gemini في بلدك.","Check Gemini permissions and region."),
+            404:("النموذج غير متاح. غيّر GEMINI_MODEL ثم أعد التشغيل.","Change GEMINI_MODEL and restart."),
+            429:("بلغت حد طلبات Gemini. راجع حصتك أو حاول لاحقًا.","Gemini quota reached. Check your limits or retry later.")}
+        message=messages.get(err.status,("تعذر إكمال التحليل. تحقق من الإنترنت أو جرّب نصًا أقصر.","Gemini request incomplete. Check your connection or try shorter text."))
+        raise HTTPException(429 if err.status==429 else 502,message[en]) from None

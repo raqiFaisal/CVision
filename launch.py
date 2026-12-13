@@ -4,12 +4,16 @@ import socket
 import threading
 import webbrowser
 import uvicorn
-from local_model import start
+from getpass import getpass
 
 if __name__=="__main__":
     os.chdir(Path(__file__).parent)
-    print("Loading Qwen3 locally...")
-    start()
+    if not os.getenv("GEMINI_API_KEY","").strip():
+        print("Create a Gemini API key at https://aistudio.google.com/apikey")
+        key=getpass("Paste Gemini API key (hidden), then press Enter: ").strip()
+        if not key:
+            raise SystemExit("API key required.")
+        os.environ["GEMINI_API_KEY"]=key
     with socket.socket() as sock:
         sock.bind(("127.0.0.1",0))
         port=sock.getsockname()[1]
