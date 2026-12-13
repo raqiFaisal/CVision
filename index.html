@@ -6,7 +6,7 @@
 <header><nav>
 <a class="brand" href="/" dir="ltr"><svg viewBox="0 0 44 44" width="42" fill="none" stroke-width="6" stroke-linecap="round"><path d="M34 10A17 17 0 1 0 35 33" stroke="#6537ee"/><path d="m16 20 7 8L39 9" stroke="#9272ff"/></svg>C<span>Vision</span></a>
 <div class="links"><a href="/" class="active">محلل السيرة</a><button onclick="helpBox.showModal()">كيف يعمل؟</button></div>
-<button id="language">English</button><a class="download" dir="ltr" href="/notebook"><strong>k</strong> Kaggle Notebook <i data-icon="download"></i></a>
+<button id="language">English</button>
 </nav></header>
 <svg id="waves" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"></svg>
 <main>
@@ -30,23 +30,23 @@
 <b id="filename">اسحب ملف سيرتك هنا أو <span>تصفّح الملفات</span></b>
 <small>PDF نصي أو مصوّر · بحد أقصى 5 ميغابايت</small></label>
 <div id="examples">
-<div class="pdfActions"><b>جرّب ملف PDF</b><button type="button" data-pdf="ar">عربي</button><button type="button" data-pdf="en">English</button><button id="removePdf" type="button" hidden>إزالة الملف</button></div>
+<div class="pdfActions"><button id="removePdf" type="button" hidden>إزالة الملف</button></div>
 <small id="fileHint" aria-live="polite"></small>
 </div>
 <textarea hidden id="cv" dir="auto" maxlength="50000" placeholder="الصق نص سيرتك الذاتية هنا..." aria-label="نص السيرة"></textarea>
 </section>
 <section>
-<div class="heading"><i data-icon="job"></i><h2>الوصف الوظيفي</h2><button class="sample" type="button" id="demo"><i data-icon="spark"></i>جرّب مثالًا</button></div>
+<div class="heading"><i data-icon="job"></i><h2>الوصف الوظيفي</h2></div>
 <p class="jobHint">الصق وصف الوظيفة التي ترغب في التقديم عليها.</p>
 <div class="field"><textarea id="job" dir="auto" maxlength="6000" placeholder="اكتب أو الصق الوصف الوظيفي هنا...&#10;&#10;مثل المسمى الوظيفي، المهارات المطلوبة،&#10;المسؤوليات والخبرات..." aria-label="الوصف الوظيفي"></textarea><small id="count" dir="ltr">0 / 6000</small></div>
 </section></div>
 <div role="alert" id="error"></div>
-<label style="display:block;text-align:center;margin:14px"><input type="checkbox" id="cloudMode"> استخدام Gemini اختياريًا وإرسال السيرة والوصف إلى Google</label>
+
 <button class="primary" id="submitBtn"><i data-icon="spark"></i>تحليل السيرة الذاتية<i data-icon="arrow"></i></button>
-<footer><i data-icon="lock"></i>التحليل المحلي هو الوضع الافتراضي</footer>
+
 </form>
 <section id="results" tabindex="-1" hidden></section>
 </main>
-<dialog id="helpBox"><h2>كيف يعمل CVision؟</h2><p>ارفع ملف PDF نصيًا أو ممسوحًا ضوئيًا حتى 20 صفحة أو الصق سيرتك. أضف وصف الوظيفة ثم اضغط على زر التحليل. يملأ المثال الحقلين ببيانات تجريبية.</p><p>يعمل مصنّف SVM محليًا. لتفعيل Gemini شغّل Run-Gemini.bat وحدّد الخيار السحابي. تعرض النتيجة نسبة المتطلبات المذكورة حرفيًا ضمن ما استخرجه النموذج. قد تحدث أخطاء في القراءة أو التصنيف، فراجع الأسطر الأصلية.</p><button class="primary" onclick="helpBox.close()">فهمت</button></dialog>
+<dialog id="helpBox"><h2>كيف يعمل CVision؟</h2><p>ارفع ملف PDF نصيًا أو ممسوحًا ضوئيًا حتى 20 صفحة أو الصق سيرتك. أضف وصف الوظيفة ثم اضغط على زر التحليل.</p><p>عند إضافة وصف وظيفي، يعرض التقرير نسبة المهارات المطابقة من بين المهارات التي تعرّف عليها في الوصف. قد تحدث أخطاء في القراءة أو التصنيف، فراجع الأسطر الأصلية.</p><button class="primary" onclick="helpBox.close()">فهمت</button></dialog>
 <script src="/assets/app.js"></script>
 </html>

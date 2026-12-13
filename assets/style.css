@@ -154,3 +154,5 @@ form[inert]{opacity:.65}
 .skillGroup h4{color:#625c7e}
 .skillGroup bdi{overflow-wrap:anywhere}
 @media(max-width:650px){.skillGroup{grid-template-columns:1fr;gap:8px}}
+
+#examples:has(#removePdf[hidden]){display:none}
