@@ -40,7 +40,9 @@ def report(x_cvision: str = Header(""), lang: str = Form("ar"), job: str = Form(
         raise HTTPException(400,str(err))
     except GeminiError as err:
         messages={
-            401:("أدخل مفتاح Gemini عند تشغيل Run.bat.","Set GEMINI_API_KEY and restart."),
+            "missing":("لم يصل المفتاح إلى الخادم. شغّل Run.bat وافتح التبويب الجديد.","Missing key. Launch Run.bat and use the new tab."),
+            "format":("صيغة المفتاح غير سليمة. انسخ المفتاح وحده من AI Studio.","Invalid format. Copy only the key from AI Studio."),
+            401:("رفضت Google المفتاح. تحقّق منه في AI Studio ثم أعد تشغيل Run.bat بمفتاح صالح.","Google rejected the key. Check AI Studio and restart with a valid key."),
             400:("تحقق من مفتاح Gemini والملف وإعدادات الطلب.","Check the Gemini key, document and request settings."),
             403:("تحقق من صلاحية المفتاح وإتاحة Gemini في بلدك.","Check Gemini permissions and region."),
             404:("النموذج غير متاح. غيّر GEMINI_MODEL ثم أعد التشغيل.","Change GEMINI_MODEL and restart."),

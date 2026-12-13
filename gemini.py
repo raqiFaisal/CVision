@@ -19,10 +19,20 @@ class NoRedirect(urllib.request.HTTPRedirectHandler):
     def redirect_request(self,*args,**kwargs):
         return None
 
+def clean_key(raw):
+    # Strip invisible direction marks often copied from RTL text.
+    key=re.sub(r"[\u200b-\u200f\u202a-\u202e\u2066-\u2069\ufeff]", "", raw).strip()
+    key=re.sub(r"^(?:GEMINI_API_KEY|GOOGLE_API_KEY)\s*=\s*", "", key).strip()
+    if len(key)>=2 and key[0]==key[-1] and key[0] in ("'", '"'):
+        key=key[1:-1].strip()
+    if not key:
+        raise GeminiError("missing")
+    if not re.fullmatch(r"[A-Za-z0-9._:=+/-]{8,512}",key) or "://" in key:
+        raise GeminiError("format")
+    return key
+
 def generate(system,parts,schema=None):
-    key=os.getenv("GEMINI_API_KEY","").strip()
-    if not key or not re.fullmatch(r"[A-Za-z0-9._-]+",key):
-        raise GeminiError(401)
+    key=clean_key(os.getenv("GEMINI_API_KEY",""))
     if not re.fullmatch(r"gemini-[A-Za-z0-9.-]+",MODEL):
         raise GeminiError(404)
     config={"maxOutputTokens":32768}
@@ -42,6 +52,10 @@ def generate(system,parts,schema=None):
             raise GeminiError()
         return json.loads(text) if schema else text
     except urllib.error.HTTPError as error:
+        with error:
+            details=error.read(16384)
+        if error.code in (400,403) and (b"API_KEY_INVALID" in details or b"API key not valid" in details):
+            raise GeminiError(401) from None
         raise GeminiError(error.code) from None
     except (OSError,ValueError,TypeError,IndexError,KeyError,AttributeError):
         raise GeminiError() from None

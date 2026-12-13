@@ -118,10 +118,30 @@ class GeminiTransport(unittest.TestCase):
     def test_missing_key(self):
         with self.assertRaises(lm.GeminiError) as err:
             lm.analyze("Example resume, some content")
-        self.assertEqual(err.exception.status,401)
+        self.assertEqual(err.exception.status,"missing")
 
     def test_bad_pdf(self):
         with patch.object(lm,"generate") as api:
             with self.assertRaises(ValueError):
                 lm.analyze(pdf=b"not a pdf")
             api.assert_not_called()
+
+class KeyHandling(unittest.TestCase):
+    def test_paste(self):
+        self.assertEqual(lm.clean_key('\u200f GEMINI_API_KEY="dummy-key"\ufeff'),'dummy-key')
+
+    @patch.dict(lm.os.environ,{"GEMINI_API_KEY":""})
+    @patch("launch.prompt_key",side_effect=["\x16","dummy-key"])
+    def test_retry(self,prompt):
+        import launch
+        launch.configure_key()
+        self.assertEqual(lm.os.getenv("GEMINI_API_KEY"),"dummy-key")
+
+    @patch.dict(lm.os.environ,{"GEMINI_API_KEY":"dummy-key"})
+    @patch("urllib.request.build_opener")
+    def test_rejected(self,opener):
+        import io
+        opener.return_value.open.side_effect=lm.urllib.error.HTTPError(lm.API,400,"",{},io.BytesIO(b'{"reason":"API_KEY_INVALID"}'))
+        with self.assertRaises(lm.GeminiError) as err:
+            lm.generate("test",[])
+        self.assertEqual(err.exception.status,401)
