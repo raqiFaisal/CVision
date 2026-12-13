@@ -108,7 +108,7 @@ sections["الشهادات"] += ("|الدورات التدريبية والشه�
 sections["الخبرة"] += "|الخبرات الوظيفية|الخبرة الوظيفية|الخبرة السابقة|clinical experience|career experience"
 sections["التعليم"] += "|المسار الأكاديمي|المؤهلات الدراسية|الدراسة الجامعية|qualifications|education history"
 sections["التواصل"]="التواصل|التواصل معي|معلومات التواصل|بيانات الاتصال|معلومات الاتصال|contact|contact details|contact information"
-labels.update({"التواصل":"Contact","المسمى الوظيفي":"Job title"})
+labels.update({"العنوان":"Address","التواصل":"Contact","المسمى الوظيفي":"Job title"})
 # Recognize headings split by letter spacing without changing names or prose.
 def heading_id(text):
     return re.sub(r"[\s_ـ:：#|•.،/–—-]+","",normal(text))
@@ -159,6 +159,10 @@ def contacts(cv):
         if key:
             break
         if len(line)>90 or "@" in line or re.search(r"https?://|www\.|\.com/",line):
+            continue
+        if not explicit and re.search(r"^(?:bachelor|master|diploma|university|certified|worked|developed|managed|built|بكالوريوس|ماجستير|جامعة|عملت|دورة|شهادة|مشروع|طورت)\b",line,re.I):
+            continue
+        if not explicit and (tool_match.search(normal(line)) or re.search(r"\b(?:native|fluent|بطلاقة|اللغة الأم)\b",line,re.I)) and not role_words.search(line):
             continue
         if role_words.search(line) and len(line.split())<=12:
             info.setdefault("المسمى الوظيفي",line)

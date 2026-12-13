@@ -31,7 +31,7 @@ for row in rows:
         if prediction!=row["label"]:
             print(row["text"],row["label"],"→",prediction)''')
 add("markdown","### 4 · Local text pipeline\nHeadings and margin thresholds supplement predictions. Contact parsing, skill aliases and recommendations are rule-based. Use the web app for PDF input.")
-add("code",source("engine.py")+'\n'+source("local_nlp.py").split('def classify')[0].split('from classifier')[0]+'\ndef classify'+source("local_nlp.py").split("def classify",1)[1])
+add("code",source("engine.py")+'\nDATE='+source("local_nlp.py").split("DATE=",1)[1])
 add("code",'''cv=sample
 job=target
 result=local_report(cv,job,"ar")
