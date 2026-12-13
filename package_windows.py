@@ -4,7 +4,7 @@ from zipfile import ZipFile,ZIP_DEFLATED
 
 root=Path(__file__).resolve().parent
 release=root.parent/"CVision-Windows.zip"
-files="""Run-Gemini.bat classifier.py engine.py local_nlp.py sections.csv pdf_reader.py test_nlp.py gemini_notebook.py CVision-Gemini.ipynb tessdata/LICENSE tessdata/NOTICE tessdata/ara.traineddata tessdata/eng.traineddata Install.bat Run.bat WINDOWS.md README.md launch.py app.py
+files="""profile_fields.py test_profile.py Run-Gemini.bat classifier.py engine.py local_nlp.py sections.csv pdf_reader.py test_nlp.py gemini_notebook.py CVision-Gemini.ipynb tessdata/LICENSE tessdata/NOTICE tessdata/ara.traineddata tessdata/eng.traineddata Install.bat Run.bat WINDOWS.md README.md launch.py app.py
 gemini.py requirements-windows.txt index.html CVision.ipynb notebook.py
 test_gemini.py assets/app.js assets/style.css assets/CVision-ar.pdf assets/CVision-en.pdf
 assets/Tajawal-LICENSE.txt""".split()

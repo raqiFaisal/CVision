@@ -286,9 +286,24 @@ function dashboard(d){
   }
   results.insertBefore(warning,tiles)
  }
+ let linkRow
+ if(d.links?.length){
+  const row=linkRow=make(profile,'section','datum linkRow')
+  make(row,'b','',t('الروابط','Links'))
+  const list=make(row,'div','profileLinks')
+  for(const url of d.links){
+   if(!/^https?:\/\//i.test(url))continue
+   const a=make(list,'a','',url.replace(/^https?:\/\//i,''))
+   a.href=url
+   a.target='_blank'
+   a.rel='noopener noreferrer'
+   a.dir='ltr'
+  }
+ }
  for(const [k,v] of Object.entries(d.info)){
   if(!['Projects','المشاريع'].includes(k)||!d.projects?.length){
    line(profile,k,v)
+   if(linkRow && ['الهاتف','Phone','البريد','Email'].includes(k))profile.append(linkRow)
    continue
   }
   make(profile,'h4','level',k+' · '+d.projects.length)
@@ -304,7 +319,14 @@ function dashboard(d){
   note(profile,t('صنّفها النموذج كمشاريع دون إشارة صريحة إلى مشروع في النص القريب. لم تُحتسب في العدد.','The model suggested projects without a nearby project label. These are excluded from the count.'))
   for(const text of d.tentative_projects)make(profile,'bdi','datum',text)
  }
- for(const [k,v] of Object.entries(d.categories))chips(profile,k,v,['Tools','الأدوات'].includes(k)?'toolList':'')
+ if(Object.keys(d.categories).length){
+  const skills=make(profile,'section','skillGroups')
+  make(skills,'h4','level',t('المهارات والأدوات','Skills and tools'))
+  for(const [k,v] of Object.entries(d.categories)){
+   const group=make(skills,'section','skillGroup')
+   chips(group,k,v,['Tools','الأدوات'].includes(k)?'toolList':'')
+  }
+ }
  const meter=(p,k,n)=>{
   line(p,k,pct(n))
   if(n!=null){

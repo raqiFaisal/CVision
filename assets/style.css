@@ -145,3 +145,12 @@ progress::-webkit-progress-value{background:linear-gradient(90deg,#9472fa,#6636e
 @media print{.readWarning button{display:none}}
 .busy{text-align:center;background:#eee8ff;color:#48259e;padding:16px;border-radius:16px;margin:8px auto;position:sticky;bottom:12px;font-weight:700}
 form[inert]{opacity:.65}
+.profileLinks{display:flex;flex-wrap:wrap;gap:8px;min-width:0}
+.profileLinks a{color:#5137b7;background:#f3f0ff;padding:6px 12px;border-radius:9px;overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px}
+.profileLinks a::after{content:" ↗"}
+.skillGroups{margin-top:20px}
+.skillGroup{display:grid;grid-template-columns:24% minmax(0,1fr);align-items:baseline;gap:16px;border-bottom:1px solid #efedf6;padding:14px 0;break-inside:avoid}
+.skillGroup h4,.skillGroup .chips{margin:0}
+.skillGroup h4{color:#625c7e}
+.skillGroup bdi{overflow-wrap:anywhere}
+@media(max-width:650px){.skillGroup{grid-template-columns:1fr;gap:8px}}

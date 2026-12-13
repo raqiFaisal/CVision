@@ -2,6 +2,7 @@ from fastapi import Header
 from fastapi import FastAPI, Form, UploadFile, HTTPException
 from fastapi.responses import FileResponse
 from fastapi.staticfiles import StaticFiles
+from profile_fields import separate, organize
 from gemini import analyze, GeminiError
 
 sample = """سارة خالد
@@ -38,8 +39,14 @@ def report(x_cvision: str = Header(""), lang: str = Form("ar"), job: str = Form(
         pdf=file.file.read(5242881) if file else None
         if x_cvision=="local":
             from local_nlp import local_report
-            return local_report(cv,job,lang,pdf)
-        return analyze(cv,job,lang,pdf)
+            scans=0
+            if pdf is not None:
+                from pdf_reader import read_pdf
+                cv,scans=read_pdf(pdf,lang)
+            result=local_report(separate(cv)[0],job,lang)
+            result.update(extracted_text=cv,ocr_pages=scans)
+            return organize(result,en)
+        return organize(analyze(cv,job,lang,pdf),en)
     except ValueError as err:
         raise HTTPException(400,str(err))
     except GeminiError as err:
