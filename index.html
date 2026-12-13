@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>CVision | محلل السيرة الذاتية</title>
+<link rel="stylesheet" href="/assets/style.css">
+<header><nav>
+<a class="brand" href="/" dir="ltr"><svg viewBox="0 0 44 44" width="42" fill="none" stroke-width="6" stroke-linecap="round"><path d="M34 10A17 17 0 1 0 35 33" stroke="#6537ee"/><path d="m16 20 7 8L39 9" stroke="#9272ff"/></svg>C<span>Vision</span></a>
+<div class="links"><a href="/" class="active">محلل السيرة</a><button onclick="helpBox.showModal()">كيف يعمل؟</button></div>
+<button id="language">English</button><a class="download" dir="ltr" href="/notebook"><strong>k</strong> Kaggle Notebook <i data-icon="download"></i></a>
+</nav></header>
+<svg id="waves" viewBox="0 0 1440 400" preserveAspectRatio="none" aria-hidden="true"></svg>
+<main>
+<div class="intro"><div class="badge"><i data-icon="spark"></i> تحليل ذكي للسيرة الذاتية</div>
+<h1>اكتشف مدى <span>توافق سيرتك</span> مع الوظيفة</h1>
+<p>قارن سيرتك الذاتية بوصف الوظيفة واحصل على تقرير مفصّل وتوصيات لتحسين فرصك.</p></div>
+<form id="editor">
+<div class="grid">
+<section>
+<div class="heading"><i data-icon="file"></i><h2>السيرة الذاتية</h2></div>
+<div class="tabs"><button type="button" id="upload" class="chosen"><i data-icon="upload"></i>رفع ملف</button><button type="button" id="paste"><i data-icon="text"></i>لصق النص</button></div>
+<label id="drop">
+<input type="file" accept=".pdf,application/pdf" aria-label="PDF" id="pdf">
+<svg width="110" height="94" viewBox="0 0 110 94">
+<defs><linearGradient id="sheet" x2="0" y2="1"><stop stop-color="white"/><stop offset="1" stop-color="#e5ddff"/></linearGradient></defs>
+<ellipse cx="54" cy="85" rx="37" ry="5" fill="#e9e4ff"/>
+<rect x="27" y="13" width="51" height="65" rx="8" transform="rotate(-15 52 46)" fill="#b5a0ff"/>
+<g transform="rotate(8 55 48)"><path d="M32 17Q32 9 40 9H68L84 25V71Q84 79 76 79H40Q32 79 32 71Z" fill="url(#sheet)" stroke="#b7a3ff"/><path d="M68 9V20Q68 25 73 25H84" fill="#c9baff"/><path d="M43 33H59M43 43H71M43 53H65" stroke="#ae95fc" stroke-width="4" stroke-linecap="round"/></g>
+<circle cx="78" cy="68" r="17" fill="#7044f8" stroke="white" stroke-width="2"/><path d="M78 76V60M71 67L78 60 85 67" stroke="white" stroke-width="3" fill="none" stroke-linecap="round"/>
+<path fill="#9a7af9" d="M11 47q1 7 7 8-6 1-7 8-1-7-7-8 6-1 7-8M97 13q1 6 6 7-5 1-6 7-1-6-6-7 5-1 6-7"/></svg>
+<b id="filename">اسحب ملف سيرتك هنا أو <span>تصفّح الملفات</span></b>
+<small>PDF نصي أو مصوّر · بحد أقصى 5 ميغابايت</small></label>
+<div id="examples">
+<div class="pdfActions"><b>جرّب ملف PDF</b><button type="button" data-pdf="ar">عربي</button><button type="button" data-pdf="en">English</button><button id="removePdf" type="button" hidden>إزالة الملف</button></div>
+<small id="fileHint" aria-live="polite"></small>
+</div>
+<textarea hidden id="cv" dir="auto" maxlength="50000" placeholder="الصق نص سيرتك الذاتية هنا..." aria-label="نص السيرة"></textarea>
+</section>
+<section>
+<div class="heading"><i data-icon="job"></i><h2>الوصف الوظيفي</h2><button class="sample" type="button" id="demo"><i data-icon="spark"></i>جرّب مثالًا</button></div>
+<p class="jobHint">الصق وصف الوظيفة التي ترغب في التقديم عليها.</p>
+<div class="field"><textarea id="job" dir="auto" maxlength="6000" placeholder="اكتب أو الصق الوصف الوظيفي هنا...&#10;&#10;مثل المسمى الوظيفي، المهارات المطلوبة،&#10;المسؤوليات والخبرات..." aria-label="الوصف الوظيفي"></textarea><small id="count" dir="ltr">0 / 6000</small></div>
+</section></div>
+<div role="alert" id="error"></div>
+<button class="primary" id="submitBtn"><i data-icon="spark"></i>تحليل السيرة الذاتية<i data-icon="arrow"></i></button>
+<footer><i data-icon="lock"></i>نحافظ على خصوصيتك ولا نحفظ ملفاتك بعد التحليل</footer>
+</form>
+<section id="results" tabindex="-1" hidden></section>
+</main>
+<dialog id="helpBox"><h2>كيف يعمل CVision؟</h2><p>ارفع ملف PDF نصيًا أو ممسوحًا ضوئيًا حتى 20 صفحة أو الصق سيرتك. أضف وصف الوظيفة ثم اضغط على زر التحليل. يملأ المثال الحقلين ببيانات تجريبية.</p><p>يقرأ Qwen3 النص المستخرج على جهازك. تعرض النتيجة نسبة المتطلبات المذكورة حرفيًا ضمن ما استخرجه النموذج. قد تحدث أخطاء في القراءة أو التصنيف، فراجع الأسطر الأصلية.</p><button class="primary" onclick="helpBox.close()">فهمت</button></dialog>
+<script src="/assets/app.js"></script>
+</html>
