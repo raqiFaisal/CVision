@@ -31,7 +31,7 @@ def notebook():
     return FileResponse("CVision.ipynb", filename="CVision.ipynb")
 
 @app.post("/analyze")
-def report(x_cvision: str = Header(""), lang: str = Form("ar"), job: str = Form(""), cv: str = Form(""), file: UploadFile | None = None):
+def report(x_cvision: str = Header(""), lang: str = Form("ar"), job: str = Form(""), cv: str = Form(""), file: UploadFile | None = None, force_ocr: bool = Form(False)):
     en=lang=="en"
     if x_cvision not in ("local","gemini"):
         raise HTTPException(403,"Confirm Gemini processing" if en else "أكّد إرسال البيانات إلى Gemini")
@@ -42,9 +42,11 @@ def report(x_cvision: str = Header(""), lang: str = Form("ar"), job: str = Form(
             scans=0
             if pdf is not None:
                 from pdf_reader import read_pdf
-                cv,scans=read_pdf(pdf,lang)
+                cv,scans=read_pdf(pdf,lang,force_ocr is True)
             result=local_report(separate(cv)[0],job,lang)
-            result.update(extracted_text=cv,ocr_pages=scans)
+            from pdf_reader import fragmented_arabic
+            result.update(extracted_text=cv,ocr_pages=scans,
+                          fragmented=fragmented_arabic(cv))
             return organize(result,en)
         return organize(analyze(cv,job,lang,pdf),en)
     except ValueError as err:

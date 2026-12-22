@@ -215,3 +215,43 @@ example@example.org
         self.assertIn("University",info.get("Education",""),text)
         self.assertIn("Managed",info.get("Experience",""),text)
         self.assertNotIn("University",info["Experience"])
+
+class ArabicReadingTests(unittest.TestCase):
+    def test_position_order(self):
+        from pdf_reader import order_arabic,restore_letters
+        def glyph(letter,x,synthetic=False):
+            return dict(c=letter,bbox=(x,0,x+5,10),synthetic=synthetic)
+        glyphs=[glyph(c,x) for c,x in zip("مطرو",[20,15,5,10])]
+        self.assertEqual(restore_letters(order_arabic(glyphs)),"مطور")
+        glyphs.insert(2,glyph(" ",12,True))
+        self.assertEqual(restore_letters(order_arabic(glyphs)),"مطور")
+        text="محمد علي"
+        self.assertEqual(restore_letters(order_arabic([glyph(c,i*5) for i,c in enumerate(text[::-1])])),text)
+
+    def test_mixed_title_not_name(self):
+        from engine import contacts
+        for job in ("مط رو Full-Stack","Full Stack مطور","مصمم UI/UX","م برمج Backend"):
+            fields=contacts(job+"\nالملخص\nأعمل في مجال التصميم")
+            self.assertNotIn("الاسم المحتمل",fields)
+            self.assertEqual(fields["المسمى الوظيفي"],job)
+
+    def test_forced_image(self):
+        from unittest.mock import patch
+        with patch("pdf_reader.page_layout",side_effect=AssertionError):
+            text,count=read_pdf(fixture(True,False),force_ocr=True)
+        self.assertEqual(count,1)
+        self.assertIn("المهارات",text)
+
+    def test_fragment_fallback(self):
+        from unittest.mock import patch
+        broken="م ه ن د س ب ر م ج ي ا ت\nالمهارات التقنية\nPython SQL"
+        fixed="مهندس برمجيات\nالمهارات التقنية\nPython SQL"
+        with patch("pdf_reader.page_layout",return_value=broken), patch("pdf_reader.scan_text",return_value=fixed) as scan:
+            self.assertEqual(read_pdf(fixture(True,False)),(fixed,1))
+            scan.side_effect=FileNotFoundError()
+            self.assertEqual(read_pdf(fixture(True,False)),(broken,0))
+
+    def test_keep_contacts(self):
+        from pdf_reader import better_reading,fragmented_arabic
+        self.assertFalse(fragmented_arabic("عملت في مجال التطوير و التصميم ضمن فريق"))
+        self.assertFalse(better_reading("م ه ن د س\nuser@example.org","مهندس\nuser@example.com"))

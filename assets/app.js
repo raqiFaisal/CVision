@@ -20,17 +20,26 @@ function mode(text){
 }
 upload.onclick=()=>mode(false)
 paste.onclick=()=>mode(true)
+const scanButton=document.getElementById("scanPdf")
+scanButton.onclick=()=>{
+ scanButton.setAttribute("aria-pressed",String(scanButton.getAttribute("aria-pressed")!=="true"))
+ describeFile()
+ results.hidden=true
+}
 function describeFile(){
  const file=pdf.files[0]
- removePdf.hidden=!file
+ scanButton.hidden=removePdf.hidden=!file
+ const scanning=scanButton.getAttribute("aria-pressed")==="true"
+ scanButton.textContent=scanning?(english?"✓ Read as image":"✓ قراءة الملف كصورة"):(english?"Read as image":"قراءة الملف كصورة")
  drop.classList.toggle('loaded',!!file)
  if(file)filename.textContent=file.name
  else if(!filename.querySelector('span'))filename.textContent=tr('اختر ملف PDF')
  fileHint.textContent=file
-  ? Math.ceil(file.size/1024)+' KB · '+(english?'Click the file to replace it':'اضغط على الملف لاستبداله')
+  ? scanning?(english?'OCR requires Tesseract 5. Check names and numbers.':'تحتاج قراءة الصور إلى Tesseract 5. راجع الأسماء والأرقام.') : Math.ceil(file.size/1024)+' KB · '+(english?'Click the file to replace it':'اضغط على الملف لاستبداله')
   : ''
 }
 pdf.onchange=()=>{
+ scanButton.setAttribute("aria-pressed","false")
  mode(false)
  const file=pdf.files[0]
  if(file && (!/\.pdf$/i.test(file.name)||file.size>5242880)){
@@ -51,7 +60,10 @@ editor.onsubmit=async event=>{
  body.append('lang',english?'en':'ar')
  body.append('job',job.value)
  if(!cv.hidden)body.append('cv',cv.value)
- else if(pdf.files.length)body.append('file',pdf.files[0])
+ else if(pdf.files.length){
+  body.append('file',pdf.files[0])
+  body.append('force_ocr',scanButton.getAttribute('aria-pressed'))
+ }
  else return error.textContent=tr('اختر ملفًا أو الصق نص سيرتك أولًا.')
  if(job.value.trim() && job.value.trim().length<10)return error.textContent=tr('أدخل وصفًا للوظيفة من 10 أحرف على الأقل.')
  language.disabled=submitBtn.disabled=true
@@ -223,9 +235,11 @@ function dashboard(d){
   mode(true)
   editor.requestSubmit()
  }
- if(d.ocr_pages || d.uncertain){
+ if(d.fragmented || d.ocr_pages || d.uncertain){
   const warning=make(results,'aside','readWarning')
-  const message=d.uncertain
+  const message=d.fragmented
+   ? t('توجد حروف متقطعة محتملة. راجع النص أو جرّب قراءة الملف كصورة باستخدام Tesseract 5.','Possible broken letters. Review the text or try Read as image with Tesseract 5.')
+   : d.uncertain
    ? t('تعذّر تحديد الأقسام بثقة. راجع ترتيب النص قبل اعتماد النتائج.','Section detection was uncertain. Check reading order before relying on the results.')
    : t('استُخرج النص من الملف. تأكّد من الأسماء والأرقام وحدود الأقسام.','Text extracted from PDF. Verify names, numbers and section boundaries.')
   make(warning,'bdi','',message)
@@ -332,5 +346,5 @@ function dashboard(d){
  make(charts,'h4','',t('فحوص قابلية القراءة · ATS','ATS readability checks'))
  for(const [key,ok] of Object.entries(d.checks))line(charts,key,ok?t('✓ تم الرصد','✓ Detected'):t('لم نرصد محتوى','No content detected'))
  note(charts,t('فحوص نصية تقريبية. قد تختلف قراءة أنظمة التوظيف، وبعض الأقسام اختيارية.','Approximate text checks. Hiring systems vary and some sections are optional.'))
- tiles.children[targeted||d.ocr_pages||d.uncertain?0:2].click()
+ tiles.children[targeted||d.fragmented||d.ocr_pages||d.uncertain?0:2].click()
 }

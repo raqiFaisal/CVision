@@ -117,7 +117,7 @@ heading_index = {heading_id(term):key for key,terms in sections.items()
                  for term in terms.split("|") if term.isalpha() or " " in term}
 
 role_words = re.compile(
-    r"\b(?:doctor|dentist|physician|surgeon|nurse|pharmacist|engineer|architect|developer|designer|"
+    r"\b(?:full[ -]?stack|front[ -]?end|back[ -]?end|ui/ux|ux/ui|مبرمج[ة]?|مستقل[ة]?|doctor|dentist|physician|surgeon|nurse|pharmacist|engineer|architect|developer|designer|"
     r"analyst|scientist|consultant|teacher|accountant|manager|officer|director|specialist|technician|"
     r"coordinator|assistant|lawyer|intern|student|graduate|supervisor|administrator|recruiter|"
     r"طبيب[ة]?|ممرض[ة]?|صيدلي[ة]?|مهندس[ة]?|محاسب[ة]?|محام[يية]*|مصمم[ة]?|مطور[ة]?|خريج[ة]?|"
@@ -166,6 +166,8 @@ def contacts(cv):
             continue
         if role_words.search(line) and len(line.split())<=12:
             info.setdefault("المسمى الوظيفي",line)
+            continue
+        if not explicit and re.search("[ء-ي]",line) and re.search("[a-zA-Z]",line):
             continue
         if not explicit and (names and "المسمى الوظيفي" in info):
             continue

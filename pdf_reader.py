@@ -53,12 +53,45 @@ def reading_order(rows, width):
         return rows
     return rows[:start]+sorted(main,key=lambda r: ((r[0][0]>x)!=sides[0],r[0][1]))
 
+def order_arabic(chars):
+    """Use physical glyph positions only within an Arabic run on one horizontal line."""
+    out=[]
+    i=0
+    while i<len(chars):
+        if not re.fullmatch("[ء-ي]",chars[i]["c"]):
+            out.append(chars[i])
+            i+=1
+            continue
+        j=i+1
+        while j<len(chars) and re.fullmatch("[ء-ي ]",chars[j]["c"]):
+            j+=1
+        while j>i and chars[j-1]["c"]==" ":
+            j-=1
+        run=chars[i:j]
+        widths=[c["bbox"][2]-c["bbox"][0] for c in run if c["c"]!=" "]
+        if len(widths)>=3 and min(widths)>.001:
+            # Keep ligatures and overlaid marks in their original groups.
+            run=sorted(run,key=lambda c:-(c["bbox"][0]+c["bbox"][2]))
+            typical=sorted(widths)[len(widths)//2]
+            for k,c in enumerate(run):
+                if c['c']==' ' and c.get('synthetic') and 0<k<len(run)-1:
+                    gap=run[k-1]['bbox'][0]-run[k+1]['bbox'][2]
+                    if gap<.25*typical:
+                        continue
+                out.append(c)
+        else:
+            out.extend(run)
+        i=j
+    return out
+
 def page_layout(page):
     raw = page.get_text("rawdict",flags=pymupdf.TEXTFLAGS_RAWDICT & ~pymupdf.TEXT_PRESERVE_IMAGES)
     output = []
     for block in raw["blocks"]:
         for line in block.get("lines",[]):
             chars = [c for span in line["spans"] for c in span["chars"]]
+            if abs(line["dir"][1])<0.01:
+                chars=order_arabic(chars)
             text = restore_letters(chars)
             if re.fullmatch(r"\d{4}\s*[–-]\s*\d{4}",text) or re.match(r"^\d{4}\s*[–-]\s*\d{4}.*[ء-ي]",text):
                 years=re.match(r"^(\d{4})\s*([–-])\s*(\d{4})",text)
@@ -196,7 +229,39 @@ def detailed_scan(page):
     return "\n".join(lines)
 
 
-def read_pdf(data, lang="ar"):
+def fragmented_arabic(text):
+    """Flag clusters of detached letters; tolerate common short words and conjunctions."""
+    words=re.findall(r"[ء-ي]+",unicodedata.normalize("NFKC",text))
+    single=sum(len(w)==1 and w not in ("و","أ","د","م","ب","هـ") for w in words)
+    clusters=any(len(re.findall(r"(?<![ء-ي])[ء-ي](?![ء-ي])",row))>=3 for row in text.splitlines())
+    return "�" in text or clusters or (single>=3 and single*12>=len(words))
+
+def better_reading(original,candidate):
+    """Conservatively retain the native text if OCR drops content or changes contacts."""
+    if not candidate or fragmented_arabic(candidate):
+        return False
+    for pattern in (r"[ء-ي]",r"[A-Za-z]",r"\d"):
+        if len(re.findall(pattern,candidate))<.85*len(re.findall(pattern,original)):
+            return False
+    if len(candidate)>len(original)*1.6:
+        return False
+    contacts=re.findall(r"[\w.+-]+@[\w.-]+|(?:https?://|www\.)\S+|[a-z0-9.-]+\.[a-z]{2,}/\S+",original,re.I)
+    if any(link not in candidate for link in contacts):
+        return False
+    digits=re.sub(r"\D","",candidate)
+    return all(re.sub(r"\D","",p) in digits for p in re.findall(r"\d[\d ()-]{6,}\d",original))
+
+def scan_text(page,high_resolution):
+    scale = min(3 if high_resolution else 2, 3000/max(page.rect.width,page.rect.height))
+    pix = page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),colorspace=pymupdf.csGRAY)
+    output = subprocess.run(
+        ["tesseract","stdin","stdout","--tessdata-dir",str(Path(__file__).parent/"tessdata"),
+         "--psm","11","-l","ara+eng"],input=pix.tobytes("png"),capture_output=True,check=True,timeout=25,
+         env=dict(os.environ,OMP_THREAD_LIMIT="1"))
+    baseline = re.sub(r"[\u200e\u200f\u202a-\u202e]", "", output.stdout.decode()).strip()
+    return unicodedata.normalize("NFKC",baseline)
+
+def read_pdf(data, lang="ar", force_ocr=False):
     en = lang == "en"
     if len(data)>5242880 or not data.startswith(b"%PDF"):
         raise ValueError("Choose a PDF up to 5 MB." if en else "اختر ملف PDF حتى 5 ميغابايت.")
@@ -207,19 +272,17 @@ def read_pdf(data, lang="ar"):
             if doc.needs_pass or len(doc)>20:
                 raise ValueError()
             for page in doc:
-                text = page_layout(page)
+                text = "" if force_ocr else page_layout(page)
                 broken = any(c in text for c in ("�","Ǆ","ǁ","ƾ"))
                 if broken or sum(c.isalpha() for c in text)<12 or (
                     len(text.strip())<100 and any(
                         pymupdf.Rect(img["bbox"]).get_area() > .5*page.rect.get_area()
                         for img in page.get_image_info())):
-                    scale = min(2, 3000/max(page.rect.width,page.rect.height))
-                    pix = page.get_pixmap(matrix=pymupdf.Matrix(scale,scale),colorspace=pymupdf.csGRAY)
-                    output = subprocess.run(
-                        ["tesseract","stdin","stdout","--tessdata-dir",str(Path(__file__).parent/"tessdata"),
-                         "--psm","11","-l","ara+eng"],input=pix.tobytes("png"),capture_output=True,check=True,timeout=25,
-                         env=dict(os.environ,OMP_THREAD_LIMIT="1"))
-                    baseline = output.stdout.decode().strip()
+                    baseline=scan_text(page,force_ocr)
+                    if force_ocr and baseline:
+                        pages.append(unicodedata.normalize("NFKC",baseline))
+                        scans+=1
+                        continue
                     try:
                         detailed = detailed_scan(page)
                     except (subprocess.TimeoutExpired,subprocess.CalledProcessError):
@@ -228,9 +291,17 @@ def read_pdf(data, lang="ar"):
                         detailed = ""
                     text = detailed if len(detailed)>max(18,len(baseline)*.58) else baseline or text
                     scans += 1
+                elif fragmented_arabic(text):
+                    try:
+                        candidate=scan_text(page,True)
+                    except (OSError,subprocess.SubprocessError):
+                        candidate=""
+                    if better_reading(text,candidate):
+                        text=candidate
+                        scans+=1
                 pages.append(text)
     except (OSError,subprocess.SubprocessError):
-        raise ValueError("OCR unavailable. Paste the text instead." if en else "تعذرت قراءة الصور. الصق النص يدويًا.")
+        raise ValueError("OCR unavailable. Install Tesseract 5 or paste the text." if en else "تعذرت قراءة الصور. تحقق من تثبيت Tesseract 5 أو الصق النص يدويًا.")
     except Exception:
         raise ValueError("Use an unlocked PDF up to 20 pages." if en else "اختر ملفًا سليمًا غير محمي حتى 20 صفحة.")
     return "\n".join(pages), scans
